@@ -1,0 +1,11 @@
+=========== RAILWAY DEPLOY (step by step) ===========
+1. Ei pura folder GitHub repo te upload korun (.env upload korben na).
+2. Railway > New Project > Deploy from GitHub repo > repo select korun.
+3. Variables e dien:  BOT_TOKEN, ADMIN_CHAT_ID
+4. Settings > Networking > Generate Domain  -> https link pabenn.
+5. Variables e dien:  WEBAPP_URL = oi link (shesh e / chhara)
+6. Volume add korun, Mount Path = /data
+   Variables e dien:  DB_PATH = /data/bot.db
+7. Redeploy. Logs e error na thakle bot e /start diye dekhun.
+8. Monetag e Mini App URL = ek-i WEBAPP_URL.
+(Start command Procfile theke auto neye: python bot.py)
