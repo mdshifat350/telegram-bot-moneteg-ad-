@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Video Zone</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<!-- ===== AD SDK: apnar ad network er script tag ekhane boshan (Monetag/Adsgram etc.) =====
+     Example: <script src='//libtl.com/sdk.js' data-zone='XXXX' data-sdk='show_XXXX'></script>
+     Tarpor /static/ads.js e window.showAd function ta set korun. -->
+
+<script src='//libtl.com/sdk.js' data-zone='12393396' data-sdk='show_12393396'></script>
+
+<style>
+  :root { --bg1:#0b0d1a; --bg2:#1a1033; --card:#171a2b; --txt:#f4f6ff; --sub:#8e95b5; --acc:#ff3d71; --acc2:#7c4dff; --ok:#2ee59d; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; }
+  body { background:linear-gradient(160deg,var(--bg1),var(--bg2)); color:var(--txt); min-height:100vh;
+         font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif; padding-bottom:96px; overflow-x:hidden; }
+
+  /* ---------- 3D background (shudhu transform animate = GPU/compositor, smooth) ---------- */
+  .scene { position:fixed; inset:0; perspective:900px; pointer-events:none; z-index:0; overflow:hidden; }
+  .orb { position:absolute; border-radius:50%; will-change:transform; transform:translate3d(0,0,0); }
+  .o1 { width:300px; height:300px; left:-90px; top:40px;  background:radial-gradient(circle at 35% 30%,rgba(255,61,113,.55),rgba(255,61,113,0) 68%); animation:f1 14s ease-in-out infinite; }
+  .o2 { width:360px; height:360px; right:-140px; top:260px; background:radial-gradient(circle at 40% 35%,rgba(124,77,255,.5),rgba(124,77,255,0) 68%); animation:f2 18s ease-in-out infinite; }
+  .o3 { width:260px; height:260px; left:20%; bottom:-80px; background:radial-gradient(circle at 40% 35%,rgba(46,229,157,.3),rgba(46,229,157,0) 68%); animation:f3 16s ease-in-out infinite; }
+  @keyframes f1 { 50% { transform:translate3d(60px,90px,120px) scale(1.1); } }
+  @keyframes f2 { 50% { transform:translate3d(-80px,-70px,80px) scale(1.15); } }
+  @keyframes f3 { 50% { transform:translate3d(70px,-60px,140px) scale(1.08); } }
+
+  .wrap { position:relative; z-index:1; }
+  header { padding:20px 16px 4px; perspective:700px; }
+  h1 { margin:0; font-size:26px; letter-spacing:.3px; transform:rotateX(14deg) translateZ(0); transform-origin:left bottom;
+       text-shadow:0 1px 0 #ff7a9c,0 2px 0 #e0335f,0 3px 0 #b82850,0 8px 18px rgba(255,61,113,.45); }
+  .sub { color:var(--sub); font-size:13px; margin-top:8px; line-height:1.5; }
+
+  .tabs { display:flex; gap:10px; overflow-x:auto; padding:14px 16px; position:sticky; top:0; z-index:5;
+          background:linear-gradient(180deg,rgba(11,13,26,.95),rgba(11,13,26,0)); perspective:600px; scrollbar-width:none; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab { flex:0 0 auto; padding:10px 16px; border-radius:14px; background:#1d2036; color:var(--sub); font-size:14px; font-weight:600;
+         box-shadow:0 4px 0 #0f1120,0 8px 14px rgba(0,0,0,.4); transform:translate3d(0,0,0); transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s; will-change:transform; }
+  .tab:active { transform:translate3d(0,3px,0); box-shadow:0 1px 0 #0f1120,0 3px 8px rgba(0,0,0,.4); }
+  .tab.on { color:#fff; background:linear-gradient(135deg,var(--acc),var(--acc2)); box-shadow:0 4px 0 #5a2fb8,0 10px 20px rgba(255,61,113,.35); }
+
+  .list { padding:4px 16px 0; perspective:1000px; }
+  .item { display:flex; align-items:center; gap:14px; padding:14px; margin-bottom:14px; border-radius:20px;
+          background:linear-gradient(145deg,#1f2340,#14172a); transform-style:preserve-3d; will-change:transform;
+          box-shadow:0 14px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);
+          animation:in .5s cubic-bezier(.2,.9,.25,1) both; animation-delay:calc(var(--i,0) * 45ms);
+          content-visibility:auto; contain-intrinsic-size:auto 88px; transition:transform .25s cubic-bezier(.2,.8,.2,1); }
+  @keyframes in { from { opacity:0; transform:translate3d(0,26px,-60px) rotateX(-16deg); } to { opacity:1; transform:translate3d(0,0,0) rotateX(0); } }
+  .thumb { width:58px; height:58px; border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:24px; color:#fff;
+           background:linear-gradient(135deg,var(--acc),var(--acc2)); transform:translateZ(34px);
+           box-shadow:0 10px 18px rgba(124,77,255,.45),inset 0 2px 0 rgba(255,255,255,.35); }
+  .meta { flex:1; min-width:0; transform:translateZ(18px); }
+  .meta b { display:block; font-size:16px; }
+  .meta span { color:var(--sub); font-size:12px; }
+  .seen { color:var(--ok); font-size:12px; margin-left:4px; }
+  .btn { border:0; color:#fff; padding:11px 16px; border-radius:14px; font-size:14px; font-weight:700; transform:translateZ(30px);
+         background:linear-gradient(135deg,var(--acc),#ff7a45); box-shadow:0 5px 0 #b02a4e,0 10px 18px rgba(255,61,113,.4);
+         transition:transform .15s,box-shadow .15s; }
+  .btn:active { transform:translateZ(30px) translateY(4px); box-shadow:0 1px 0 #b02a4e,0 3px 8px rgba(255,61,113,.4); }
+  .btn:disabled { opacity:.5; }
+  .more { display:block; margin:6px auto 22px; background:#1d2036; box-shadow:0 5px 0 #0f1120; transform:none; }
+  .empty { text-align:center; color:var(--sub); padding:48px 0; }
+  .chat { position:fixed; left:16px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom,0px)); z-index:6; padding:15px; border-radius:18px; border:0; color:#fff; font-size:15px; font-weight:700;
+          background:linear-gradient(135deg,#2a2f55,#1b1f3b); box-shadow:0 6px 0 #0c0e1d,0 14px 26px rgba(0,0,0,.55); }
+  .chat:active { transform:translateY(4px); box-shadow:0 2px 0 #0c0e1d; }
+  #startbanner { display:none; margin:8px 16px; padding:14px; border-radius:16px; background:#2a1d2f; color:#ffb3c6; font-size:14px; box-shadow:0 8px 18px rgba(0,0,0,.4); }
+
+  /* ---------- Ad modal with 3D loader ---------- */
+  #modal { position:fixed; inset:0; background:rgba(5,6,14,.92); display:none; align-items:center; justify-content:center; z-index:50; padding:24px; }
+  #modal .box { background:linear-gradient(145deg,#1f2340,#14172a); border-radius:24px; padding:28px 24px; text-align:center; width:100%; max-width:340px; box-shadow:0 20px 50px rgba(0,0,0,.6); }
+  .loader { width:90px; height:90px; margin:0 auto 18px; perspective:420px; }
+  .ring { width:100%; height:100%; position:relative; transform-style:preserve-3d; animation:spin 2.4s linear infinite; will-change:transform; }
+  .ring i { position:absolute; inset:0; border-radius:50%; border:5px solid transparent; }
+  .ring i:nth-child(1) { border-top-color:var(--acc); border-bottom-color:var(--acc2); }
+  .ring i:nth-child(2) { border-left-color:var(--ok); border-right-color:var(--acc); transform:rotateY(90deg); }
+  .ring i:nth-child(3) { border-top-color:var(--acc2); border-bottom-color:var(--ok); transform:rotateX(90deg); }
+  @keyframes spin { to { transform:rotateX(360deg) rotateY(360deg); } }
+  .bar { height:8px; background:#2a2e48; border-radius:6px; overflow:hidden; margin-top:18px; }
+  .bar i { display:block; height:100%; width:100%; transform-origin:left; transform:scaleX(0); background:linear-gradient(90deg,var(--acc),var(--acc2)); transition:transform .35s cubic-bezier(.2,.8,.2,1); will-change:transform; }
+  #toast { position:fixed; left:50%; top:16px; transform:translateX(-50%); background:#000d; color:#fff; padding:11px 18px; border-radius:14px; font-size:14px; display:none; z-index:100; max-width:90%; text-align:center; }
+
+  @media (prefers-reduced-motion: reduce) { .orb,.ring,.item { animation:none !important; } }
+</style>
+</head>
+<body>
+<div class="scene"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+
+<div class="wrap">
+  <header>
+    <h1>🎬 Video Zone</h1>
+    <div class="sub" id="sub"></div>
+  </header>
+  <div id="startbanner">⚠️ ভিডিও পেতে আগে বটে /start দিন ও চ্যানেলে জয়েন করে Verify করুন।
+    <br><button class="btn" style="margin-top:10px" onclick="tg.openTelegramLink('https://t.me/'+CFG.bot)">বট ওপেন করুন</button></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="list" id="list"></div>
+  <button class="btn more" id="more" style="display:none">আরও দেখুন</button>
+</div>
+<button class="chat" onclick="Telegram.WebApp.close()">💬 বটের চ্যাটে যান (ভিডিও দেখতে)</button>
+
+<div id="modal"><div class="box">
+  <div class="loader"><div class="ring"><i></i><i></i><i></i></div></div>
+  <div id="mtxt">অ্যাড লোড হচ্ছে...</div>
+  <div class="bar"><i id="mbar"></i></div>
+</div></div>
+<div id="toast"></div>
+
+<script src="/static/ads.js"></script>
+<script>
+const CFG = __CONFIG__;
+const tg = window.Telegram.WebApp;
+tg.ready(); tg.expand();
+try { tg.setHeaderColor("#0b0d1a"); tg.setBackgroundColor("#0b0d1a"); } catch (e) {}
+
+let cat = "all", page = 0, busy = false;
+const $ = id => document.getElementById(id);
+$("sub").textContent = `প্রতিটি ভিডিওর জন্য ${CFG.adCount} টি অ্যাড দেখতে হবে। ভিডিও আপনার বটের চ্যাটে চলে যাবে।`;
+
+async function api(path, body) {
+  try {
+    const r = await fetch("/api/" + path, {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(Object.assign({initData: tg.initData}, body || {}))
+    });
+    return await r.json();
+  } catch (e) { return {ok: false, msg: "নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন।"}; }
+}
+function toast(t) { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = "none", 3200); }
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function buzz(k) { try { tg.HapticFeedback.impactOccurred(k || "light"); } catch (e) {} }
+
+function renderTabs() {
+  const t = $("tabs"); t.innerHTML = "";
+  const all = [["all", "🔥 All"], ...Object.entries(CFG.cats)];
+  all.forEach(([k, n]) => {
+    const d = document.createElement("div");
+    d.className = "tab" + (k === cat ? " on" : ""); d.textContent = n;
+    d.onclick = () => { if (cat === k) return; cat = k; page = 0; buzz(); renderTabs(); load(true); };
+    t.appendChild(d);
+  });
+}
+
+// ---- 3D tilt (rAF diye smooth, shudhu transform) ----
+let tiltEl = null, tiltRaf = 0, tx = 0, ty = 0;
+function applyTilt() {
+  tiltRaf = 0;
+  if (!tiltEl) return;
+  tiltEl.style.transform = `rotateX(${ty}deg) rotateY(${tx}deg) translate3d(0,0,0)`;
+}
+function tiltMove(e) {
+  const el = e.currentTarget, r = el.getBoundingClientRect();
+  const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+  tiltEl = el; tx = px * 10; ty = -py * 8;
+  if (!tiltRaf) tiltRaf = requestAnimationFrame(applyTilt);
+}
+function tiltEnd(e) { e.currentTarget.style.transform = ""; tiltEl = null; }
+
+async function load(reset) {
+  if (reset) { $("list").innerHTML = ""; }
+  const r = await api("list", {cat, page});
+  if (!r.ok) { toast(r.msg === "auth" ? "বট থেকে Mini App ওপেন করুন।" : (r.msg || "Error")); return; }
+  $("startbanner").style.display = r.needs_start ? "block" : "none";
+  if (reset && r.items.length === 0) { $("list").innerHTML = '<div class="empty">এই ক্যাটাগরিতে এখনো ভিডিও নেই</div>'; }
+  const frag = document.createDocumentFragment();
+  r.items.forEach((v, i) => {
+    const el = document.createElement("div"); el.className = "item"; el.style.setProperty("--i", i);
+    el.innerHTML = `<div class="thumb">▶</div>
+      <div class="meta"><b>Video #${v.id}</b><span>${esc(CFG.cats[v.cat] || "")}</span><span class="seen" id="s${v.id}">${v.seen ? "✓ দেখা হয়েছে" : ""}</span></div>
+      <button class="btn">Watch</button>`;
+    el.querySelector("button").onclick = () => { buzz("medium"); watch(v.id); };
+    el.addEventListener("pointermove", tiltMove, {passive: true});
+    el.addEventListener("pointerleave", tiltEnd, {passive: true});
+    el.addEventListener("pointerup", tiltEnd, {passive: true});
+    frag.appendChild(el);
+  });
+  $("list").appendChild(frag);
+  $("more").style.display = r.more ? "block" : "none";
+}
+$("more").onclick = () => { page++; load(false); };
+
+function modal(show, txt, pct) {
+  $("modal").style.display = show ? "flex" : "none";
+  if (txt) $("mtxt").textContent = txt;
+  if (pct != null) $("mbar").style.transform = `scaleX(${pct / 100})`;
+}
+
+async function watch(id) {
+  if (busy) return; busy = true;
+  try {
+    const s = await api("start", {video_id: id});
+    if (!s.ok) { toast(s.msg || "Error"); return; }
+    for (let i = 1; i <= s.need; i++) {
+      modal(true, `অ্যাড ${i}/${s.need} চলছে...`, ((i - 1) / s.need) * 100);
+      try { await window.showAd(); }
+      catch (e) { modal(false); toast("অ্যাড লোড হয়নি, আবার চেষ্টা করুন।"); return; }
+      const r = await api("ad", {token: s.token});
+      if (!r.ok) { modal(false); toast(r.msg || "Error"); return; }
+      modal(true, null, (i / s.need) * 100);
+    }
+    const c = await api("claim", {token: s.token});
+    modal(false);
+    if (c.ok) {
+      toast("✅ ভিডিও আপনার বটের চ্যাটে পাঠানো হয়েছে!");
+      const e = $("s" + id); if (e) e.textContent = "✓ দেখা হয়েছে";
+      try { tg.HapticFeedback.notificationOccurred("success"); } catch (e2) {}
+    } else toast(c.msg || "Error");
+  } finally { busy = false; modal(false); }
+}
+
+renderTabs(); load(true);
+</script>
+</body>
+</html>
